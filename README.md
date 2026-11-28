@@ -67,6 +67,26 @@ The site is set up to deploy to either **GitHub Pages** (free) or **Netlify** (f
 8. **Custom domains** tab → add `parallaxaerial.uk` — Cloudflare handles DNS + SSL automatically
 9. Staging URL: `https://shining-star-drones.pages.dev` (visit first to verify deploy)
 
+## Scheduled publishing
+
+**The live site is a Cloudflare Worker that deploys on every push to `main`** (the
+GitHub Pages / Netlify / Pages notes above are historical). To publish on a date, put
+the release on a branch named `scheduled/YYYY-MM-DD` (Europe/London). The
+`Scheduled publish` Action (`.github/workflows/scheduled-publish.yml`) runs every
+morning at 06:37 and 07:23 UTC, merges every scheduled branch whose date has arrived,
+pushes `main` and deletes the merged branch.
+
+```bash
+git push origin HEAD:refs/heads/scheduled/2027-01-12   # schedule
+git push origin --delete scheduled/2027-01-12          # cancel
+git ls-remote --heads origin 'scheduled/*'             # what is waiting
+```
+
+Stack releases (each branch built on the one before) so a later merge only brings its
+own commits. If `main` has moved and a merge conflicts, the run fails without pushing
+anything and GitHub emails the repo owner. Pushing a branch dated today or earlier
+publishes it straight away.
+
 ## Local preview
 
 ```bash
