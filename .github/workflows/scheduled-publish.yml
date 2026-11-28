@@ -1,0 +1,80 @@
+# Scheduled publishing for the static site.
+#
+# The site is a Cloudflare Worker that deploys on every push to `main`, so
+# "publish on a date" means "merge into main on that date". Each release waits
+# on its own branch named  scheduled/YYYY-MM-DD  (Europe/London date). Every
+# morning this job merges every scheduled/* branch whose date has arrived, in
+# date order, pushes main (which triggers the Cloudflare deploy) and deletes
+# the merged branches.
+#
+#   Schedule something:   git push origin <commit>:refs/heads/scheduled/2027-01-12
+#   Publish it now:       name the branch with today's (or an earlier) date and push it
+#   Cancel it:            git push origin --delete scheduled/2027-01-12
+#   Move it:              push the same commit under the new date, delete the old name
+#
+# Releases are normally stacked (each branch built on the one before), so a
+# later merge only brings its own commits. If main has moved and a merge
+# conflicts, the job fails without pushing anything and GitHub emails the repo
+# owner; nothing half-published ever reaches main.
+#
+# Two cron times because GitHub delays scheduled runs under load; the second
+# run finds nothing left to do if the first one worked. 06:37/07:23 UTC is
+# 06:37/07:23 in winter and an hour later in summer — either way before an
+# 08:00 LinkedIn post that links to the article.
+
+name: Scheduled publish
+
+on:
+  schedule:
+    - cron: "37 6 * * *"
+    - cron: "23 7 * * *"
+  push:
+    branches: ["scheduled/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scheduled-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge every scheduled branch whose date has arrived
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          today=$(TZ=Europe/London date +%F)
+          due=()
+          while read -r d; do
+            [[ "$d" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::warning::ignoring scheduled/$d (not YYYY-MM-DD)"; continue; }
+            [[ "$d" > "$today" ]] && { echo "waiting: scheduled/$d"; continue; }
+            due+=("$d")
+          done < <(git for-each-ref --format='%(refname:lstrip=4)' 'refs/remotes/origin/scheduled' | sort)
+
+          if [ ${#due[@]} -eq 0 ]; then
+            echo "Nothing due on $today."
+            exit 0
+          fi
+
+          for d in "${due[@]}"; do
+            echo "Publishing scheduled/$d"
+            git merge --no-ff --no-edit -m "Publish scheduled/$d" "origin/scheduled/$d"
+          done
+
+          git push origin HEAD:main
+          for d in "${due[@]}"; do
+            git push origin --delete "scheduled/$d"
+          done
+          echo "Published: ${due[*]}"
