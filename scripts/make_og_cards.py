@@ -5,8 +5,8 @@ Run from the repo root:
 
     python3 scripts/make_og_cards.py
 
-Writes media/og-default.jpg, media/og-accuracy-study.jpg, media/og-altitude.jpg and
-media/og-under-survey.jpg.
+Writes media/og-default.jpg and one card per article: og-accuracy-study,
+og-altitude, og-under-survey, og-first-flight (and og-offset once that article ships).
 
 Why a script and not a one-off export: the cards carry live facts (the accuracy
 figures, the rate band, the delivery promise). When one of those changes on the
@@ -187,6 +187,24 @@ if __name__ == "__main__":
          ("No levels", "SOLD, EVER")],
         h_size=56, h_gap=60,
     )
+
+    # Figures must match the article. See articles/the-first-flight.html
+    # The base is the client-approved Longcross South Studios extract (approved
+    # 2026-09-14 for website and LinkedIn use, image and wording). Do NOT swap in
+    # any other crop of that site: the other two candidates were rejected, and
+    # the full-resolution map is never published.
+    lxss = root + "/media/longcross-south-baseline-extract-1400.jpg"
+    if os.path.exists(lxss):
+        card(
+            f, lxss, root + "/media/og-first-flight.jpg",
+            "FIELD NOTE  ·  METHOD",
+            ["The first flight is the", "one you can't redo"],
+            ["Every later visit is measured against it. A 68-hectare baseline at",
+             "Longcross South Studios, flown in one morning, checked before leaving."],
+            [("68.04 ha", "PLANNED AREA"), ("0", "COVERAGE HOLES"),
+             ("963", "PHOTOGRAPHS")],
+            zoom=0.80, scrim=0.56,
+        )
 
     # Figures must match the homepage spec row (index.html .spec — the price
     # band shown here until 2026-08-26 was dropped from the site 2026-08-13
