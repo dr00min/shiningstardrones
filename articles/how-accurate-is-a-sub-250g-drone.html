@@ -51,7 +51,7 @@
   "headline": "How accurate is a sub-250 g drone, really?",
   "description": "A cross-date null test on real hardware: the same site flown twice, 24 hours apart, with nothing changed between the flights, so every non-zero difference is error. Reported as percentiles, split by surface, with the negative results included.",
   "datePublished": "2026-08-09",
-  "dateModified": "2026-08-09",
+  "dateModified": "2026-12-15",
   "inLanguage": "en-GB",
   "image": "https://parallaxaerial.uk/media/og-accuracy-study.jpg",
   "mainEntityOfPage": {
@@ -333,7 +333,7 @@ dl.spec dd{margin:0; font-family:var(--mono); font-size:14px; text-align:right}
       <div class="tile">
         <div class="tile__k">Scatter on hardstanding</div>
         <div class="tile__v">0.033 m</div>
-        <p class="tile__c">The random component alone, on a stable concrete apron. The rest is a correctable offset.</p>
+        <p class="tile__c">The random component alone, on a stable concrete apron. The rest is an offset that turned out to vary across the site.</p>
       </div>
       <div class="tile">
         <div class="tile__k">Absolute datum drift</div>
@@ -662,11 +662,18 @@ dl.spec dd{margin:0; font-family:var(--mono); font-size:14px; text-align:right}
 
   <p class="tnote">This is also the explanation for the surprise above: the same-morning pair
     carried the larger offset, so it scored worse despite the easier conditions.</p>
-  <p>A constant is correctable — measure it on a surface known not to have moved and subtract
-    it before differencing. Doing that properly means fitting it locally rather than site-wide,
-    because the offset is not uniform across the ground, and <strong>it is not built yet.</strong>
-    Until it is, the figure I quote is the 0.24 m / 0.31 m one, not the 3 cm one. When it's
-    done, this page gets the measurement, not the promise.</p>
+  <p>A constant would be correctable — measure it on a surface known not to have moved and
+    subtract it before differencing. When this page was written that was not built yet, and the
+    page promised the measurement rather than the promise.</p>
+  <div class="note">
+    <p><strong>Update, 15 December 2026: built and tested, and it didn't work as hoped.</strong>
+      Measured at three stable patches up to 137&nbsp;m apart, the offset is not a constant: on
+      the 24-hour pair one patch sat 0.14&nbsp;m low and another 0.15&nbsp;m high. Subtracting one
+      number made the error worse, and the best fitted correction did no better than leaving it
+      alone. The full test is in <a href="/articles/the-offset-is-not-one-number">The offset I
+      said I could subtract isn't one number</a>. The figure I quote stays the
+      0.24&nbsp;m / 0.31&nbsp;m one, not the 3&nbsp;cm one.</p>
+  </div>
 </section>
 
 <section>

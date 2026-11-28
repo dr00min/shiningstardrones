@@ -6,7 +6,7 @@ Run from the repo root:
     python3 scripts/make_og_cards.py
 
 Writes media/og-default.jpg and one card per article: og-accuracy-study,
-og-altitude, og-under-survey, og-first-flight (and og-offset once that article ships).
+og-altitude, og-under-survey, og-first-flight, og-offset.
 
 Why a script and not a one-off export: the cards carry live facts (the accuracy
 figures, the rate band, the delivery promise). When one of those changes on the
@@ -205,6 +205,19 @@ if __name__ == "__main__":
              ("963", "PHOTOGRAPHS")],
             zoom=0.80, scrim=0.56,
         )
+
+    # Figures must match the article. See articles/the-offset-is-not-one-number.html
+    # 24-hour pair, held-out RMS from the 2026-08-24 datum test.
+    card(
+        f, root + "/media/ramblers-ortho-2026-08-04.jpg", root + "/media/og-offset.jpg",
+        "FIELD NOTE  ·  MEASUREMENT",
+        ["The offset I said I could", "subtract isn't one number"],
+        ["Three stable patches, one site, two repeat pairs. Subtracting one",
+         "number made it worse; a fitted correction matched doing nothing."],
+        [("−0.14 / +0.15 m", "SHIFT ACROSS ONE SITE"), ("0.184 m", "ONE NUMBER"),
+         ("0.122 m", "FITTED, VS 0.124 NONE")],
+        h_size=56, h_gap=60,
+    )
 
     # Figures must match the homepage spec row (index.html .spec — the price
     # band shown here until 2026-08-26 was dropped from the site 2026-08-13
